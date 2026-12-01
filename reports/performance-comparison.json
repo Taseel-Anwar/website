@@ -1,0 +1,65 @@
+{
+  "images": [
+    {
+      "image": "cloudops",
+      "beforeBytes": 1628208,
+      "afterBytes": 378226,
+      "reductionPercent": 76.8
+    },
+    {
+      "image": "tradernode",
+      "beforeBytes": 1727027,
+      "afterBytes": 203543,
+      "reductionPercent": 88.2
+    },
+    {
+      "image": "elvasma",
+      "beforeBytes": 1976543,
+      "afterBytes": 205918,
+      "reductionPercent": 89.6
+    },
+    {
+      "image": "greenlight",
+      "beforeBytes": 799024,
+      "afterBytes": 327730,
+      "reductionPercent": 59.0
+    },
+    {
+      "image": "rent-referee",
+      "beforeBytes": 708705,
+      "afterBytes": 304638,
+      "reductionPercent": 57.0
+    }
+  ],
+  "originalSelectedImageBytes": 6839507,
+  "optimizedSelectedImageBytes": 1420055,
+  "baselineAssets": {
+    "index-B18fumL4.css": {
+      "bytes": 105084,
+      "gzipBytes": 20610
+    },
+    "index-D2Ax9ZOQ.js": {
+      "bytes": 289768,
+      "gzipBytes": 92349
+    }
+  },
+  "currentAssets": {
+    "index-B18fumL4.css": {
+      "bytes": 105084,
+      "gzipBytes": 20610
+    },
+    "ContentPages-BwH82gge.css": {
+      "bytes": 7262,
+      "gzipBytes": 1807
+    },
+    "ContentPages-IQAu57fw.js": {
+      "bytes": 51900,
+      "gzipBytes": 16554
+    },
+    "index-BJh1ILH0.js": {
+      "bytes": 305253,
+      "gzipBytes": 96432
+    }
+  },
+  "fieldCWV": "Not measured; requires Search Console/CrUX real-user data. No CWV score or ranking guarantee is claimed."
+}

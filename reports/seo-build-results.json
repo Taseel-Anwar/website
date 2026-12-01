@@ -1,0 +1,53 @@
+{
+  "routeCount": 29,
+  "routes": [
+    "/bubble-developer",
+    "/ai-automation",
+    "/n8n-automation",
+    "/retool-developer",
+    "/saas-development",
+    "/mvp-development",
+    "/api-integration",
+    "/blog",
+    "/blog/bubble-mvp-cost",
+    "/blog/bubble-vs-traditional-development",
+    "/blog/n8n-automation-save-time",
+    "/blog/choose-bubble-developer",
+    "/blog/retool-business-internal-tools",
+    "/blog/ai-automation-business-operations",
+    "/portfolio/cloudops",
+    "/portfolio/finpulse",
+    "/portfolio/skillforge",
+    "/portfolio/greenlight-athletics",
+    "/portfolio/tradernode",
+    "/portfolio/rent-referee",
+    "/portfolio/elvasma",
+    "/portfolio/calendar-voice-automation",
+    "/portfolio/structured-ai-workflow",
+    "/portfolio/voice-ai-platform",
+    "/",
+    "/services",
+    "/portfolio",
+    "/about",
+    "/contact"
+  ],
+  "assets": {
+    "ContentPages-BwH82gge.css": {
+      "bytes": 7262,
+      "gzipBytes": 1819
+    },
+    "ContentPages-IQAu57fw.js": {
+      "bytes": 51900,
+      "gzipBytes": 16526
+    },
+    "index-B18fumL4.css": {
+      "bytes": 105084,
+      "gzipBytes": 20801
+    },
+    "index-BJh1ILH0.js": {
+      "bytes": 305253,
+      "gzipBytes": 96710
+    }
+  },
+  "checks": "Passed: titles, H1s, canonical, OG, social image, schema, HTML, internal links and anchors, local image paths, sitemap, robots, verification, 404"
+}

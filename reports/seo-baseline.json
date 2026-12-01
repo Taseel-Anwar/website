@@ -1,0 +1,13 @@
+{
+  "assets": {
+    "index-B18fumL4.css": {
+      "bytes": 105084,
+      "gzipBytes": 20610
+    },
+    "index-D2Ax9ZOQ.js": {
+      "bytes": 289768,
+      "gzipBytes": 92349
+    }
+  },
+  "verificationSha256": "a351273c9bef662a91d03b25eba5cf059161025f66a1cffb5c2a010881da4483"
+}

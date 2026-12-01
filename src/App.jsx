@@ -1,5 +1,9 @@
-import { pageSeo, siteUrl } from './seo';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import portfolioItems from './content/projects';
+import { pageSeo, siteUrl, socialImage, structuredData } from './seo';
+import { contentSeo } from './content-seo';
+import { projectSlugs } from './content/project-details';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+const ContentPages = lazy(() => import('./ContentPages'));
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { FiMail, FiMapPin, FiLayers, FiZap } from 'react-icons/fi';
 import { BsCursorText } from 'react-icons/bs';
@@ -31,6 +35,7 @@ const navLinks = [
   { label: 'Services', to: '/services' },
   { label: 'Portfolio', to: '/portfolio' },
   { label: 'About', to: '/about' },
+  { label: 'Blog', to: '/blog' },
   { label: 'Contact', to: '/contact' }
 ];
 
@@ -248,57 +253,6 @@ const servicesSections = [
   }
 ];
 
-const portfolioItems = [
-  {
-    number: '01', title: 'CloudOps DevOps Monitor', role: 'Web Application Development',
-    description: 'A DevOps monitoring SaaS bringing infrastructure health, CI/CD pipelines, uptime, and incident diagnosis into one workspace. Includes a Gemini assistant and data isolation for each team with Supabase.',
-    tags: ['Next.js', 'Vercel', 'Gemini', 'Supabase'],
-    outcome: 'Service health dashboards, deployment alerts, and AI supported incident investigation.',
-    image: '/portfolio/cloudops.png', gallery: ['/portfolio/cloudops.png', '/portfolio/cloudops-detail.png'],
-    source: 'https://www.upwork.com/freelancers/~01af62dd25502a2237?p=2082831555716149248'
-  },
-  {
-    number: '02', title: 'FinPulse Finance Dashboard', role: 'Web Application Development',
-    description: 'A finance dashboard bringing revenue, expenses, and subscriptions together. Stripe webhooks support MRR and churn tracking, with interactive charts and a Gemini assistant for spending insights.',
-    tags: ['Next.js', 'Stripe', 'Gemini', 'AWS'],
-    outcome: 'Revenue reporting, subscription tracking, and alerts for renewals and budget thresholds.',
-    image: '/portfolio/finpulse.jpg',
-    source: 'https://www.upwork.com/freelancers/~01af62dd25502a2237?p=2082830946682236928'
-  },
-  {
-    number: '03', title: 'SkillForge', role: 'Web Application Development',
-    description: 'An EdTech SaaS combining a learner portal and instructor administration. Includes Stripe checkout, Mux video lessons, a Gemini AI tutor, timed quizzes, progress tracking, and completion certificates.',
-    tags: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Gemini', 'SendGrid'],
-    outcome: 'Course delivery, learner progress, and instructor analytics in one product.',
-    image: '/portfolio/skillforge.jpg', source: 'https://www.upwork.com/freelancers/~01af62dd25502a2237'
-  },
-
-  {
-    number: '01',
-    title: 'Greenlight Athletics AthletIQ',
-    role: 'Bubble Application Development',
-    image: '/portfolio/greenlight.jpg', source: 'https://greenlightathletics.com/', sourceLabel: 'Visit project',
-    description: 'A marketplace for local sports programs, camps, and verified coaches, designed for parents and community organisers.',
-    tags: ['Bubble.io', 'Marketplace', 'No Code'],
-    outcome: 'Full marketplace platform delivered rapidly with a polished user experience.'
-  },
-  
-  {
-    number: '03',
-    title: 'Tradernode Financial Management MVP',
-    image: '/portfolio/tradernode.png', source: 'https://tradernode.bubbleapps.io', sourceLabel: 'Visit project',
-    role: 'SaaS Platform for Prop Traders',
-    description: 'A clean trading dashboard with P&L analytics, payout tracking, and portfolio monitoring for active traders.',
-    tags: ['Bubble.io', 'SaaS', 'FinTech'],
-    outcome: 'A fully functional financial MVP delivered without traditional development overhead.'
-  },
-  
-{"title": "Rent Referee Rental Review Platform", "role": "Bubble Application Development", "description": "A rental review platform with property search on a map, reviews, and an onboarding flow for different user roles.", "tags": ["Bubble.io", "Stripe", "Maps"], "outcome": "Property search, rental reviews, and responsive account onboarding.", "image": "/portfolio/rent-referee.jpg"},
-{"title": "Elvasma Faith Quiz App", "role": "Bubble Application Development", "description": "A mobile Bible study application with interactive faith quizzes, reading guides, and progress tracking. Onboarding connects Shopify purchases with account access.", "tags": ["Bubble.io", "Shopify", "n8n"], "outcome": "Faith quizzes, study guides, progress tracking, and controlled onboarding.", "image": "/portfolio/elvasma.png", "source": "https://app.elvasma.com", "sourceLabel": "Visit project"},
-{"title": "Calendar to Voice Interview Automation", "role": "n8n Workflow Development", "description": "A Google Calendar workflow that filters interview events, extracts Google Meet details, validates meeting data, and prepares outbound calls through VAPI.", "tags": ["n8n", "Google Calendar", "VAPI"], "outcome": "Calendar triggers, meeting validation, outbound calls, and handling missing data.", "image": "/portfolio/n8n-1.jpg"},
-{"title": "AI Agent & Structured Data Workflow", "role": "n8n Workflow Development", "description": "An AI workflow using webhooks connecting an OpenAI chat model with a structured output parser, custom code steps, and HTTP requests.", "tags": ["n8n", "OpenAI", "Webhooks"], "outcome": "AI processing, structured responses, and API handoffs for each item.", "image": "/portfolio/n8n-2.jpg"},
-{"title": "Voice AI Platform Automation", "role": "n8n Workflow Development", "description": "A collection of connected workflows for voice assistant operations, including phone numbers, assistant setup, call logs, calendar data, and knowledge base updates.", "tags": ["n8n", "VAPI", "Supabase"], "outcome": "Voice assistant management, call log updates, and data synchronization.", "image": "/portfolio/n8n-3.jpg"}
-];
 
 const aboutPillars = [
   {
@@ -1172,7 +1126,7 @@ const whatWeDoCards = [
   },
   {
     id: 'card-2',
-    to: '/services#nocode',
+    to: '/bubble-developer',
     category: 'Bubble Development',
     meta: 'Bubble applications',
     title: 'Bubble Development for fast, flexible product launches',
@@ -1184,7 +1138,7 @@ const whatWeDoCards = [
   },
   {
     id: 'card-3',
-    to: '/services#automation',
+    to: '/n8n-automation',
     category: 'Automation',
     meta: 'Connected workflows',
     title: 'Automation that connects your apps and data',
@@ -1196,7 +1150,7 @@ const whatWeDoCards = [
   },
   {
     id: 'card-4',
-    to: '/services#data',
+    to: '/services#nocode',
     category: 'Webflow',
     meta: 'Web design',
     title: 'Webflow websites designed for your business',
@@ -1220,7 +1174,7 @@ const whatWeDoCards = [
   },
   {
     id: 'card-6',
-    to: '/services#automation',
+    to: '/n8n-automation',
     category: 'Startup MVP',
     meta: 'Launch ready',
     title: 'MVP development for your first launch',
@@ -1339,13 +1293,14 @@ function ServiceVisual({ type }) {
 }
 
 function WhatWeDoCard({ card }) {
-  const [pointer, setPointer] = useState({ x: 50, y: 50 });
+
 
   const handlePointerMove = (event) => {
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - bounds.left) / bounds.width) * 100;
     const y = ((event.clientY - bounds.top) / bounds.height) * 100;
-    setPointer({ x: Math.max(0, Math.min(100, x)), y: Math.max(0, Math.min(100, y)) });
+    event.currentTarget.style.setProperty('--pointer-x', `${Math.max(0, Math.min(100, x))}%`);
+    event.currentTarget.style.setProperty('--pointer-y', `${Math.max(0, Math.min(100, y))}%`);
   };
 
   return (
@@ -1355,8 +1310,8 @@ function WhatWeDoCard({ card }) {
       role="listitem"
       aria-label={`${card.category}: ${card.title}`}
       onMouseMove={handlePointerMove}
-      onMouseLeave={() => setPointer({ x: 50, y: 50 })}
-      style={{ '--pointer-x': `${pointer.x}%`, '--pointer-y': `${pointer.y}%` }}
+      onMouseLeave={event => { event.currentTarget.style.setProperty('--pointer-x', '50%'); event.currentTarget.style.setProperty('--pointer-y', '50%'); }}
+
     >
       <div className="masonry-card-media" aria-hidden="true">
         <ServiceVisual type={card.visualType} />
@@ -1452,6 +1407,7 @@ function ServiceToolCard({ tool }) {
 }
 
 function ServicesPage() {
+  const specialties = { nocode: [['Bubble developer', '/bubble-developer'], ['Retool developer', '/retool-developer'], ['MVP development', '/mvp-development']], automation: [['n8n automation', '/n8n-automation'], ['AI automation', '/ai-automation'], ['API integration', '/api-integration']], code: [['SaaS development', '/saas-development'], ['MVP development', '/mvp-development'], ['API integration', '/api-integration']], data: [['AI automation', '/ai-automation'], ['API integration', '/api-integration']] };
   const titles = ['From idea to working product', 'Give repetitive work a better system', 'Software built for the way you work', 'Make your data useful'];
   return (
     <main className="svc">
@@ -1480,6 +1436,7 @@ function ServicesPage() {
                 <h2 id={`${section.id}-title`}>{titles[i]}</h2>
                 <p className="svc-summary">{section.description}</p>
                 <Link to="/contact" className="svc-link">Discuss this service <span aria-hidden="true">↗</span></Link>
+                <nav className="svc-specialties" aria-label={`${section.label} services`}>{specialties[section.id].map(([label, path]) => <Link key={path} to={path}>{label}</Link>)}</nav>
               </div>
             </header>
             <div className="svc-tools">{section.tools.map(tool => <ServiceToolCard tool={tool} key={tool.name} />)}</div>
@@ -1500,7 +1457,7 @@ function PortfolioItem({ item, reverse }) {
   return (
     <div className={`portfolio-item${reverse ? ' reverse' : ''}`}>
       <div className={`portfolio-visual${reverse ? ' reverse' : ''}`}>
-        {item.image ? <a className="portfolio-real-image" href={item.image} target="_blank" rel="noreferrer" aria-label={`View ${item.title} screenshot`}><img src={item.image} alt={`${item.title} project screenshot`} loading="lazy" /></a> : <div className="portfolio-placeholder">
+        {item.image ? <a className="portfolio-real-image" href={item.image} target="_blank" rel="noreferrer" aria-label={`View ${item.title} screenshot`}><img src={item.image} alt={`${item.title} project screenshot`} width={item.width} height={item.height} loading="lazy" decoding="async" /></a> : <div className="portfolio-placeholder">
           <div className="placeholder-label">Thumbnail coming soon</div>
           <p>Project preview coming soon.</p>
         </div>}
@@ -1525,6 +1482,7 @@ function PortfolioItem({ item, reverse }) {
         <div className="portfolio-outcome">
           <span className="outcome-label">Includes:</span> {item.outcome}
         </div>
+        {item.slug && <Link className="portfolio-case-link" to={`/portfolio/${item.slug}`}>Read the case study →</Link>}
         {item.source && <a className="portfolio-source" href={item.source} target="_blank" rel="noreferrer">{item.sourceLabel || 'View on Upwork'} ↗</a>}
       </div>
     </div>
@@ -1542,7 +1500,7 @@ function PortfolioPage() {
       <section className="portfolio-section">
         <div className="container">
           {portfolioItems.map((item, index) => (
-            <PortfolioItem key={item.title} item={{...item, number: String(index + 1).padStart(2, '0')}} reverse={index % 2 === 1} />
+            <PortfolioItem key={item.title} item={{...item, slug: projectSlugs[index], number: String(index + 1).padStart(2, '0')}} reverse={index % 2 === 1} />
           ))}
         </div>
       </section>
@@ -1763,7 +1721,19 @@ function ContactPage() {
 }
 
 function Footer() {
-  const [, setFit] = useState(0);
+  useEffect(() => {
+    const video = document.querySelector('.footer-left-video');
+    if (!video || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      }
+    }, { rootMargin: '200px' });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
 
   useEffect(() => {
     function fitWatermark() {
@@ -1774,7 +1744,6 @@ function Footer() {
         const bbox = text.getBBox();
         svg.setAttribute('viewBox', `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
       } catch (e) {}
-      setFit(f => f + 1);
     }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(fitWatermark);
@@ -1791,7 +1760,7 @@ function Footer() {
 
         {/* LEFT CARD */}
         <div className="footer-left">
-          <video className="footer-left-video" autoPlay muted loop playsInline preload="auto">
+          <video className="footer-left-video" muted loop playsInline preload="none" aria-hidden="true">
             <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260503_104800_bc43ae09-f494-43e3-97d7-2f8c1692cfd7.mp4" type="video/mp4" />
           </video>
           <div className="footer-logo">
@@ -1845,6 +1814,7 @@ function Footer() {
                 <Link to="/services">Services</Link>
                 <Link to="/portfolio">Portfolio</Link>
                 <Link to="/about">About</Link>
+                <Link to="/blog">Blog</Link>
                 <Link to="/contact">Contact</Link>
               </div>
               <div className="footer-col">
@@ -1900,7 +1870,10 @@ export default function App() {
   useEffect(() => {
     const path = location.pathname.replace(/\/$/, '') || '/';
     const seo = pageSeo[path];
-    if (!seo) return;
+    let robots = document.head.querySelector('meta[name="robots"]');
+    if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.appendChild(robots); }
+    robots.content = seo ? 'index,follow' : 'noindex,follow';
+    if (!seo) { document.title = 'Page not found | Taseel Anwar'; document.querySelector('link[rel="canonical"]')?.remove(); document.getElementById('page-structured-data')?.remove(); return; }
     document.title = seo.title;
     const setMeta = (selector, attribute, name, content) => {
       let element = document.head.querySelector(selector);
@@ -1922,6 +1895,13 @@ export default function App() {
       document.head.appendChild(canonical);
     }
     canonical.href = `${siteUrl}${path === '/' ? '/' : path}`;
+    setMeta('meta[property="og:type"]', 'property', 'og:type', seo.kind === 'article' ? 'article' : 'website');
+    setMeta('meta[property="og:image"]', 'property', 'og:image', seo.image ? `${siteUrl}${seo.image}` : socialImage);
+    setMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', seo.kind === 'project' ? seo.name : 'Taseel Anwar');
+    for (const [name, content] of Object.entries({ 'twitter:title': seo.title, 'twitter:description': seo.description, 'twitter:image': seo.image ? `${siteUrl}${seo.image}` : socialImage })) setMeta(`meta[name="${name}"]`, 'name', name, content);
+    let schema = document.getElementById('page-structured-data');
+    if (!schema) { schema = document.createElement('script'); schema.id = 'page-structured-data'; schema.type = 'application/ld+json'; document.head.appendChild(schema); }
+    schema.textContent = JSON.stringify(structuredData(path));
   }, [location.pathname]);
 
   useEffect(() => {
@@ -1944,13 +1924,17 @@ export default function App() {
   return (
     <div className="app-shell">
       {!isHome && <Header />}
+      <Suspense fallback={<main className="route-loading" aria-busy="true">Loading page</main>}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/portfolio" element={<PortfolioPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        {Object.keys(contentSeo).map(path => <Route key={path} path={path} element={<ContentPages />} />)}
+        <Route path="*" element={<main className="not-found"><h1>Page not found</h1><p>The page may have moved. Explore the services or return to the home page.</p><Link to="/services">View services</Link> · <Link to="/">Go home</Link></main>} />
       </Routes>
+      </Suspense>
       <Footer />
     </div>
   );

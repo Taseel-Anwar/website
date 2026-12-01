@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import services from '../src/content/services.js';
+import articles from '../src/content/articles.js';
+import projects from '../src/content/projects.js';
+import { projectSlugs } from '../src/content/project-details.js';
+const meta={};
+const serviceTitles = { 'bubble-developer': 'Hire a Bubble.io Developer', 'ai-automation': 'AI Automation Developer for Business', 'n8n-automation': 'n8n Automation Services', 'retool-developer': 'Hire a Retool Developer', 'saas-development': 'SaaS Development Services', 'mvp-development': 'Bubble.io MVP Development', 'api-integration': 'API Integration Services' };
+for(const s of services)meta[`/${s.slug}`]={title:`${serviceTitles[s.slug]} | Taseel Anwar`,description:s.description,kind:'service',name:s.name};
+meta['/blog']={title:'Web Development and Automation Guides | Taseel Anwar',description:'Practical guides to Bubble MVP budgets, hiring developers, n8n workflows, Retool internal tools, and AI automation.',kind:'blog',name:'Blog'};
+for(const a of articles)meta[`/blog/${a.slug}`]={title:a.title.length > 55 ? a.title : `${a.title} | Taseel Anwar`,description:a.description,kind:'article',name:a.title,service:a.service,datePublished:'2026-12-01'};
+projects.forEach((p,i)=>meta[`/portfolio/${projectSlugs[i]}`]={title:`${p.title} Case Study | Taseel Anwar`,description:p.description.length>160?p.description.slice(0,157)+'...':p.description,kind:'project',name:p.title,image:p.image});
+fs.writeFileSync('src/content-seo.js','// Route metadata is kept separate so long articles load only on content routes.\nexport const contentSeo = '+JSON.stringify(meta,null,2)+';\n');

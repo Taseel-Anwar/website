@@ -1,0 +1,1 @@
+export const projectSlugs = ["cloudops", "finpulse", "skillforge", "greenlight-athletics", "tradernode", "rent-referee", "elvasma", "calendar-voice-automation", "structured-ai-workflow", "voice-ai-platform"];
