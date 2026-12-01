@@ -1,4 +1,4 @@
-export const siteUrl = 'https://taseel-dev.vercel.app';
+export const siteUrl = 'https://taseelwork.co.uk';
 export const pageSeo = {
   '/': {
     title: 'Taseel Anwar | Bubble Developer and AI Automation',

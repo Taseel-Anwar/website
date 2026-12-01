@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://taseel-dev.vercel.app/sitemap.xml
+Sitemap: https://taseelwork.co.uk/sitemap.xml

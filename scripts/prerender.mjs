@@ -23,6 +23,9 @@ try {
     await mkdir(dir, { recursive: true });
     await writeFile(`${dir}/index.html`, html);
   }
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(pageSeo).map(path => `  <url><loc>${siteUrl}${path}</loc></url>`).join('\n')}\n</urlset>\n`;
+  await writeFile('dist/sitemap.xml', sitemap);
+  await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
 } finally {
   await server.close();
 }
