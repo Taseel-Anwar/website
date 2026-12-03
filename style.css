@@ -472,6 +472,7 @@ em { font-style: italic; color: var(--accent-light); }
 .lucky-cube-favicon {
   width: 72px;
   height: 72px;
+  object-fit: contain;
   display: block;
   transform: none;
   border-radius: 0;
@@ -2891,7 +2892,7 @@ em { font-style: italic; color: var(--accent-light); }
 
 /* ============ LET'S TALK BOOKING ============ */
 .lt-logo-mark {
-  width: 48px;
+  width: 86px;
   height: 48px;
   display: block;
   background: none;

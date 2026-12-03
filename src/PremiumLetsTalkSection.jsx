@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 function LogoMark() {
   return (
     <div className="lt-logo" aria-hidden="true">
-      <img className="lt-logo-mark" src="/ta-monogram.png" alt="" />
+      <img className="lt-logo-mark" src="/taseel-brand.jpg" alt="" />
       <span className="lt-logo-text">Taseel Anwar</span>
     </div>
   );
