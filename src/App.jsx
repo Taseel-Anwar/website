@@ -737,7 +737,7 @@ function DarkHero() {
                 <span className="dh-headline-em">built for your business.</span>
               </h1>
               <p className="dh-subtitle">
-                I'm Taseel Anwar, a developer based in Lahore. I build Bubble apps, React and Python products, and n8n automations for businesses and founders worldwide.
+                I'm Taseel Anwar, I build Bubble apps, React and Python products, and n8n automations for businesses and founders worldwide.
               </p>
               <div className="dh-ctas">
                 <Link to="/portfolio" className="dh-cta-filled">View My Work</Link>
