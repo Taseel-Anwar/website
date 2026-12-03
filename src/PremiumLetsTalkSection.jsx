@@ -10,16 +10,16 @@ function LogoMark() {
   );
 }
 
-function CalendarHeader({ currentMonthLabel, onPrev, onNext }) {
+function CalendarHeader({ currentMonthLabel, onPrev, onNext, canGoPrev, canGoNext }) {
   return (
     <div className="lt-cal-header">
-      <button type="button" className="lt-icon-btn" onClick={onPrev} aria-label="Previous month">
+      <button type="button" className="lt-icon-btn" onClick={onPrev} aria-label="Previous month" disabled={!canGoPrev}>
         ←
       </button>
       <div className="lt-cal-month" aria-live="polite">
         {currentMonthLabel}
       </div>
-      <button type="button" className="lt-icon-btn" onClick={onNext} aria-label="Next month">
+      <button type="button" className="lt-icon-btn" onClick={onNext} aria-label="Next month" disabled={!canGoNext}>
         →
       </button>
     </div>
@@ -27,20 +27,17 @@ function CalendarHeader({ currentMonthLabel, onPrev, onNext }) {
 }
 
 function getMonthMatrix(year, monthIndex) {
-  // monthIndex: 0-11
-  const first = new Date(year, monthIndex, 1);
-  const last = new Date(year, monthIndex + 1, 0);
-  const startWeekday = first.getDay(); // 0 Sun
-  const daysInMonth = last.getDate();
-
-  // We render 6 rows x 7 cols for stable layout.
+  const first = new Date(Date.UTC(year, monthIndex, 1));
+  const last = new Date(Date.UTC(year, monthIndex + 1, 0));
+  const startWeekday = first.getUTCDay();
+  const daysInMonth = last.getUTCDate();
   const cells = [];
   for (let i = 0; i < 42; i += 1) {
     const dayNum = i - startWeekday + 1;
     if (dayNum < 1 || dayNum > daysInMonth) {
       cells.push({ kind: 'empty', day: null });
     } else {
-      const date = new Date(year, monthIndex, dayNum);
+      const date = new Date(Date.UTC(year, monthIndex, dayNum));
       const iso = date.toISOString().slice(0, 10);
       cells.push({ kind: 'day', day: dayNum, iso });
     }
@@ -48,8 +45,18 @@ function getMonthMatrix(year, monthIndex) {
   return cells;
 }
 
+function getPakistanDateParts(date) {
+  const parts = new Intl.DateTimeFormat('en', {
+    timeZone: 'Asia/Karachi',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+  return Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, Number(part.value)]));
+}
+
 function formatMonthLabel(date) {
-  return date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  return date.toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'Asia/Karachi' });
 }
 
 function isSameISO(isoA, isoB) {
@@ -62,44 +69,37 @@ export default function PremiumLetsTalkSection() {
   const [monthOffset, setMonthOffset] = useState(0);
   const [selectedISO, setSelectedISO] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
+  const [guestName, setGuestName] = useState('');
+  const [guestEmail, setGuestEmail] = useState('');
+  const [note, setNote] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const [bookingStatus, setBookingStatus] = useState({ type: 'idle', message: '' });
 
   const timeSlots = useMemo(() => ['10:00', '11:00', '13:00', '14:00', '15:00', '16:00'], []);
 
   const currentMonthDate = useMemo(() => {
-    const d = new Date(now);
-    d.setMonth(d.getMonth() + monthOffset);
-    d.setDate(1);
-    return d;
+    const today = getPakistanDateParts(now);
+    return new Date(Date.UTC(today.year, today.month - 1 + monthOffset, 1, 12));
   }, [monthOffset, now]);
 
-  const year = currentMonthDate.getFullYear();
-  const monthIndex = currentMonthDate.getMonth();
+  const year = currentMonthDate.getUTCFullYear();
+  const monthIndex = currentMonthDate.getUTCMonth();
 
   const monthLabel = useMemo(() => formatMonthLabel(currentMonthDate), [currentMonthDate]);
   const cells = useMemo(() => getMonthMatrix(year, monthIndex), [year, monthIndex]);
 
   const availableSet = useMemo(() => {
-    // Example: highlight dates ~ in 2-week window from "today".
-    // This keeps the UI interactive without needing external APIs.
     const set = new Set();
-    const base = new Date(now);
-    base.setHours(0, 0, 0, 0);
-    for (let i = 0; i < 28; i += 1) {
+    const today = getPakistanDateParts(now);
+    const base = new Date(Date.UTC(today.year, today.month - 1, today.day));
+    for (let i = 1; i <= 28; i += 1) {
       const d = new Date(base);
-      d.setDate(base.getDate() + i);
-      // Make some days available deterministically.
-      const weekday = d.getDay(); // 0 Sun .. 6 Sat
+      d.setUTCDate(base.getUTCDate() + i);
+      const weekday = d.getUTCDay();
       const isBusinessDay = weekday >= 1 && weekday <= 5;
-      const allow = isBusinessDay && (d.getDate() % 2 === 0 || d.getDate() % 3 === 0);
-      if (allow) set.add(d.toISOString().slice(0, 10));
+      if (isBusinessDay) set.add(d.toISOString().slice(0, 10));
     }
     return set;
-  }, [now]);
-
-  const availableTodayISO = useMemo(() => {
-    const base = new Date(now);
-    base.setHours(0, 0, 0, 0);
-    return base.toISOString().slice(0, 10);
   }, [now]);
 
   const firstAvailableISOInView = useMemo(() => {
@@ -109,67 +109,100 @@ export default function PremiumLetsTalkSection() {
     return '';
   }, [cells, availableSet]);
 
-  // If no selected date yet, pick a default available one within the current month.
-  // This keeps keyboard focus predictable.
-  if (!selectedISO && firstAvailableISOInView) {
-    // eslint-disable-next-line react/no-unstable-nested-components
-    // (This is acceptable because it's derived in render from stable state/props.)
-  }
-
-  const activeISO = selectedISO || firstAvailableISOInView || availableTodayISO;
+  const activeISO = availableSet.has(selectedISO) ? selectedISO : firstAvailableISOInView;
   const hasActive = !!activeISO;
+  const lastAvailableISO = useMemo(() => [...availableSet].sort().at(-1) || '', [availableSet]);
+  const lastAvailableDate = lastAvailableISO ? new Date(`${lastAvailableISO}T12:00:00Z`) : null;
+  const maxMonthOffset = lastAvailableDate
+    ? (lastAvailableDate.getUTCFullYear() - currentMonthDate.getUTCFullYear()) * 12
+      + lastAvailableDate.getUTCMonth() - currentMonthDate.getUTCMonth()
+    : 0;
 
   const selectedLabel = useMemo(() => {
     if (!hasActive) return '';
-    const d = new Date(`${activeISO}T00:00:00`);
-    return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const d = new Date(`${activeISO}T12:00:00Z`);
+    return d.toLocaleDateString(undefined, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'Asia/Karachi'
+    });
   }, [activeISO, hasActive]);
 
   const handlePickDate = (iso) => {
     if (!availableSet.has(iso)) return;
     setSelectedISO(iso);
     setSelectedTime('');
+    setBookingStatus({ type: 'idle', message: '' });
   };
 
   const handleSelectTime = (t) => {
     setSelectedTime(t);
+    setBookingStatus({ type: 'idle', message: '' });
   };
 
-  const MAIL_TO = 'taseel.work@gmail.com';
-
-  const canSend = hasActive && selectedTime;
-
-  const handleConfirm = () => {
-    const datePart = activeISO || '';
-    const timePart = selectedTime || '';
-    const subject = `Let\'s Talk — ${datePart} ${timePart}`;
-    const body = [
-      `Hi Taseel,`,
-      `I'd like to book a call for:`,
-      `Date: ${selectedLabel || datePart}`,
-      `Time: ${timePart || '-'}`,
-      ``,
-      `Quick note:`,
-      `Quick details to discuss`,
-      ``,
-      `Sent from the website booking section.`
-    ].join('\n');
-
-    window.location.href = `mailto:${encodeURIComponent(MAIL_TO)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const moveMonth = (offset) => {
+    setMonthOffset(offset);
+    setSelectedISO('');
+    setSelectedTime('');
+    setBookingStatus({ type: 'idle', message: '' });
   };
 
-  const monthFirstDay = new Date(year, monthIndex, 1);
+  const canSend = hasActive && selectedTime && guestName.trim() && guestEmail.trim();
+
+  const handleConfirm = async (event) => {
+    event.preventDefault();
+    if (!canSend || isSending) return;
+
+    setIsSending(true);
+    setBookingStatus({ type: 'idle', message: '' });
+    try {
+      const response = await fetch('/api/book', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: guestName.trim(),
+          email: guestEmail.trim(),
+          date: activeISO,
+          time: selectedTime,
+          note: note.trim()
+        })
+      });
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error('The booking service returned an invalid response. Please try again or email taseel.work@gmail.com.');
+      }
+      if (!response.ok) {
+        throw new Error(result.error || 'Could not send your request. Please try again.');
+      }
+      setBookingStatus({
+        type: 'success',
+        message: 'Your request was emailed to Taseel. Your time is confirmed once Taseel replies.'
+      });
+    } catch (error) {
+      setBookingStatus({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Could not send your request. Please try again.'
+      });
+    } finally {
+      setIsSending(false);
+    }
+  };
+
   const weekdayLabels = useMemo(() => {
     const labels = [];
-    // Render Sun..Sat to match JS getDay.
-    const base = new Date(monthFirstDay);
+    const base = new Date(Date.UTC(year, monthIndex, 1));
+    base.setUTCDate(base.getUTCDate() - base.getUTCDay());
     for (let i = 0; i < 7; i += 1) {
       const d = new Date(base);
-      d.setDate(base.getDate() + i);
-      labels.push(d.toLocaleDateString(undefined, { weekday: 'short' }));
+      d.setUTCDate(base.getUTCDate() + i);
+      labels.push(d.toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }));
     }
     return labels;
-  }, [monthFirstDay]);
+  }, [year, monthIndex]);
 
   return (
     <section className="lt-section" aria-label="Let's Talk booking">
@@ -217,8 +250,10 @@ export default function PremiumLetsTalkSection() {
 
               <CalendarHeader
                 currentMonthLabel={monthLabel}
-                onPrev={() => setMonthOffset((v) => v - 1)}
-                onNext={() => setMonthOffset((v) => v + 1)}
+                onPrev={() => moveMonth(monthOffset - 1)}
+                onNext={() => moveMonth(monthOffset + 1)}
+                canGoPrev={monthOffset > 0}
+                canGoNext={monthOffset < maxMonthOffset}
               />
 
               <div className="lt-weekdays" aria-hidden="true">
@@ -254,7 +289,7 @@ export default function PremiumLetsTalkSection() {
                 })}
               </div>
 
-              <div className="lt-timezone">Time zone</div>
+              <div className="lt-timezone">Times shown in Pakistan Standard Time (PKT)</div>
 
               {hasActive ? (
                 <div className="lt-appointment" aria-live="polite">
@@ -279,18 +314,57 @@ export default function PremiumLetsTalkSection() {
                     })}
                   </div>
 
-                  <button
-                    type="button"
-                    className={`btn-primary lt-confirm${canSend ? '' : ' is-disabled'}`}
-                    disabled={!canSend}
-                    onClick={handleConfirm}
-                  >
-                    Request a call →
-                  </button>
-
-                  <p className="lt-privacy">
-                    This opens an email draft to request a time. Your call is confirmed when I reply.
-                  </p>
+                  <form className="lt-booking-form" onSubmit={handleConfirm}>
+                    <label>
+                      Your name
+                      <input
+                        type="text"
+                        name="name"
+                        autoComplete="name"
+                        maxLength={100}
+                        value={guestName}
+                        onChange={(event) => setGuestName(event.target.value)}
+                        required
+                      />
+                    </label>
+                    <label>
+                      Email address
+                      <input
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        maxLength={254}
+                        value={guestEmail}
+                        onChange={(event) => setGuestEmail(event.target.value)}
+                        required
+                      />
+                    </label>
+                    <label>
+                      What would you like to discuss? <span>(optional)</span>
+                      <textarea
+                        name="note"
+                        rows={3}
+                        maxLength={1000}
+                        value={note}
+                        onChange={(event) => setNote(event.target.value)}
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      className={`btn-primary lt-confirm${canSend && !isSending && bookingStatus.type !== 'success' ? '' : ' is-disabled'}`}
+                      disabled={!canSend || isSending || bookingStatus.type === 'success'}
+                    >
+                      {isSending ? 'Sending request…' : bookingStatus.type === 'success' ? 'Request sent' : 'Request a call →'}
+                    </button>
+                    {bookingStatus.message && (
+                      <p className={`lt-booking-status lt-booking-status-${bookingStatus.type}`} role={bookingStatus.type === 'error' ? 'alert' : 'status'}>
+                        {bookingStatus.message}
+                      </p>
+                    )}
+                    <p className="lt-privacy">
+                      Your details will be emailed to Taseel to arrange this 30-minute call. The time is confirmed when Taseel replies.
+                    </p>
+                  </form>
                 </div>
               ) : (
                 <div className="lt-appointment">
